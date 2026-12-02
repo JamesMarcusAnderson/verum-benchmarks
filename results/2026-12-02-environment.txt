@@ -1,0 +1,24 @@
+verum-benchmarks environment record — 2026-12-02 (America/Chicago)
+Recorded by the benchmark run; no engine run was performed (see results/README.md).
+
+date: 2026-12-02
+cpu_model: AMD EPYC 9D25 126-Core Processor
+cpus_available: 4
+memory_total: 7.7 GiB
+memory_available_at_record: 668 MiB (7.1 GiB used at the time)
+swap: 1.0 GiB
+os: Ubuntu 24.04.5 LTS
+kernel: Linux 7.0.0-44-generic x86_64
+compiler: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+gpu: none on this VM — CPU-only benchmarking; no GPU numbers, no GPU claims
+
+engine_remote: https://github.com/JamesMarcusAnderson/Verum-Bespoke-Singularity.git
+engine_commit: 5e4dabe0df7d23daf256c47d9ec987eaa5284b0a
+engine_commit_date: 2026-11-25 05:25:47 -0600
+engine_commit_subject: Remove old truesmith-allowlist.txt after rename to touchstone-allowlist.txt
+engine_version: v0.10.0
+
+models (already on disk from v0.10.0 verification, 2026-11-17):
+  SmolLM-135M-Instruct.Q4_K_M.gguf  105453984 bytes  sha256 4e5042ffdf8aa6edb75f2b13177c124a01f411bc7289f9aa14be16b47acac5bb
+  SmolLM-135M-Instruct.Q8_0.gguf    144810912 bytes  sha256 76520babb0daebccb6e17d2f38504ece61356a0ca958d8e8795ef4d23c23c1f0
+  base model per config.json: HuggingFaceTB/SmolLM-135M (Llama, 30 layers, hidden 576, vocab 49152)
