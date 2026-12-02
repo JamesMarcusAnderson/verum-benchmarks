@@ -1,0 +1,55 @@
+name: bench
+
+# CPU benchmarks on release tags. Small models only — GitHub runners are
+# CPU-only and shared, so these numbers are reproducibility smoke checks,
+# not absolute performance claims. The authoritative numbers are the ones
+# measured on stated hardware and kept in results/ with raw logs.
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  cpu-bench:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build engine from fresh clone
+        run: |
+          git clone --depth 1 https://github.com/JamesMarcusAnderson/Verum-Bespoke-Singularity.git /tmp/vbs-fresh
+          cd /tmp/vbs-fresh
+          git rev-parse HEAD
+          make
+      - name: Install GNU time
+        run: sudo apt-get install -y time
+      - name: Fetch small test model
+        run: |
+          mkdir -p models
+          # SmolLM-135M-Instruct Q4_K_M (~100 MB) from Hugging Face,
+          # plus its tokenizer.json.
+          # TODO: confirm the exact file URLs on huggingface.co before relying
+          # on this step — the URLs are intentionally not filled in here, and
+          # the SHA-256 pins below must match the downloaded files.
+          #   echo "4e5042ffdf8aa6edb75f2b13177c124a01f411bc7289f9aa14be16b47acac5bb  models/SmolLM-135M-Instruct.Q4_K_M.gguf" | sha256sum -c -
+      - name: Run benchmarks (3 repetitions)
+        run: |
+          chmod +x bench/run_bench.sh
+          # Flags confirmed from the built binary's --help and the
+          # 2026-12-02 measured runs (see README.md). --cpu is the
+          # standalone CPU path; --benchmark is NOT used (it requires the
+          # specializer, which refuses these models: no GPU dispatch for
+          # weight type q5_0). Prompt: chat-template 2+2, 16 prompt tokens
+          # as measured, 64 generated tokens, greedy.
+          ./bench/run_bench.sh /tmp/vbs-fresh/verum-slice \
+            models/SmolLM-135M-Instruct.Q4_K_M.gguf results/ \
+            16 64 4 --cpu --tokenizer models/tokenizer.json \
+            --prompt $'<|im_start|>user\nWhat is 2+2?<|im_end|>\n<|im_start|>assistant\n' \
+            --tokens 64 models/SmolLM-135M-Instruct.Q4_K_M.gguf
+          # NOTE: the model-fetch step above is still the blocker — its
+          # URLs are unconfirmed, so this workflow cannot run end-to-end
+          # until they are filled in and the SHA-256 pins verified.
+      - name: Upload raw logs
+        uses: actions/upload-artifact@v4
+        with:
+          name: bench-logs
+          path: results/
