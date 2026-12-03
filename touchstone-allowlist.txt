@@ -1,0 +1,5 @@
+# Touchstone allowlist: interface names the code must speak, with reasons.
+# One entry per line: the name, then the reason it must stay. Entries
+# without a reason are ignored.
+gguf GGUF is the model file format the benchmark loads; the identifier names the format, not another project.
+gcc GCC is the compiler the benchmark build invokes; the identifier names the compiler, not another project.
